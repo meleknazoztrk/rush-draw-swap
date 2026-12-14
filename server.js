@@ -141,11 +141,60 @@ function getRoomOfSocket(socket) {
   return null;
 }
 
+const WHITE_PLACEHOLDER_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC';
+
 function clearRoomTimer(room) {
   if (room.timer) {
+    clearTimeout(room.timer);
     clearInterval(room.timer);
     room.timer = null;
   }
+}
+
+function startCountdownTimer(room, durationSeconds, onComplete) {
+  clearRoomTimer(room);
+  const token = ++room.phaseToken;
+  room.timeLeft = Math.max(0, parseInt(durationSeconds, 10) || 0);
+  io.to(room.code).emit('timerTick', room.timeLeft);
+
+  if (room.timeLeft <= 0) {
+    onComplete(token);
+    return;
+  }
+
+  function tick() {
+    if (room.phaseToken !== token) return;
+    room.timeLeft--;
+    io.to(room.code).emit('timerTick', Math.max(0, room.timeLeft));
+
+    if (room.timeLeft <= 0) {
+      clearRoomTimer(room);
+      onComplete(token);
+    } else {
+      room.timer = setTimeout(tick, 1000);
+    }
+  }
+
+  room.timer = setTimeout(tick, 1000);
+}
+
+function collectDrawingsAndProceed(room, targetDrawerIds, nextPhaseFn) {
+  clearRoomTimer(room);
+  const token = ++room.phaseToken;
+  room.collectingDrawings = true;
+
+  // Sadece o aşamada aktif çizen oyunculara request_drawing gönder
+  const uniqueIds = [...new Set(targetDrawerIds.filter(Boolean))];
+  uniqueIds.forEach(id => {
+    io.to(id).emit('request_drawing');
+  });
+
+  // Tüm çizimler 1.5 sn içinde gelmezse eksik olanları beyaz tuvalle tamamlayıp ilerle
+  room.timer = setTimeout(() => {
+    if (room.phaseToken !== token) return;
+    room.collectingDrawings = false;
+    nextPhaseFn();
+  }, 1500);
 }
 
 // Oda durumu güncellemesini odaya yay
@@ -172,8 +221,9 @@ function broadcastRoomUpdate(room) {
 // ========================================================
 
 function startClassicDrawingPhase(room) {
-  room.status = 'drawing';
   clearRoomTimer(room);
+  room.status = 'drawing';
+  room.collectingDrawings = false;
 
   const n = room.players.length;
   const shuffledPlayers = [...room.players].sort(() => Math.random() - 0.5);
@@ -208,54 +258,42 @@ function startClassicDrawingPhase(room) {
 
   broadcastRoomUpdate(room);
 
-  room.timeLeft = room.drawTime;
-  io.to(room.code).emit('timerTick', room.timeLeft);
-
-  room.timer = setInterval(() => {
-    room.timeLeft--;
-    io.to(room.code).emit('timerTick', room.timeLeft);
-
-    if (room.timeLeft <= 0) {
-      clearRoomTimer(room);
-      io.to(room.code).emit('requestDrawings');
-    }
-  }, 1000);
+  startCountdownTimer(room, room.drawTime, () => {
+    collectDrawingsAndProceed(
+      room,
+      room.roundData.map(d => d.drawerId),
+      () => startClassicGuessingPhase(room)
+    );
+  });
 }
 
 function startClassicGuessingPhase(room) {
-  room.status = 'guessing';
   clearRoomTimer(room);
+  room.status = 'guessing';
+  room.collectingDrawings = false;
   broadcastRoomUpdate(room);
 
   room.roundData.forEach(item => {
-    const drawingUrl = item.drawing || 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAYdEVYdFNvZnR3YXJlAHBhaW50Lm5ldCA0LjAuNWWFMmUAAAANSURBVBhXY/j///8/AAn7A/0FQ0gAAAAASUVORK5CYII=';
+    if (!item.drawing) item.drawing = WHITE_PLACEHOLDER_PNG;
 
     io.to(item.guesserId).emit('guessingStart', {
       round: room.currentRound,
       totalRounds: room.totalRounds,
-      drawing: drawingUrl,
+      drawing: item.drawing,
       artistName: item.drawerName,
       duration: 20
     });
   });
 
-  room.timeLeft = 20;
-  io.to(room.code).emit('timerTick', room.timeLeft);
-
-  room.timer = setInterval(() => {
-    room.timeLeft--;
-    io.to(room.code).emit('timerTick', room.timeLeft);
-
-    if (room.timeLeft <= 0) {
-      clearRoomTimer(room);
-      startClassicRevealPhase(room);
-    }
-  }, 1000);
+  startCountdownTimer(room, 20, () => {
+    startClassicRevealPhase(room);
+  });
 }
 
 function startClassicRevealPhase(room) {
-  room.status = 'reveal';
   clearRoomTimer(room);
+  room.status = 'reveal';
+  room.collectingDrawings = false;
 
   room.roundData.forEach(item => {
     const cleanGuess = (item.guess || '').trim().toLocaleLowerCase('tr');
@@ -276,10 +314,11 @@ function startClassicRevealPhase(room) {
   io.to(room.code).emit('revealStart', {
     round: room.currentRound,
     totalRounds: room.totalRounds,
+    duration: 10,
     results: room.roundData.map(item => ({
       drawerName: item.drawerName,
       word: item.word,
-      drawing: item.drawing,
+      drawing: item.drawing || WHITE_PLACEHOLDER_PNG,
       guesserName: item.guesserName,
       guess: item.guess || '(Tahmin yapılmadı)',
       isCorrect: item.isCorrect
@@ -289,18 +328,9 @@ function startClassicRevealPhase(room) {
 
   broadcastRoomUpdate(room);
 
-  room.timeLeft = 10;
-  io.to(room.code).emit('timerTick', room.timeLeft);
-
-  room.timer = setInterval(() => {
-    room.timeLeft--;
-    io.to(room.code).emit('timerTick', room.timeLeft);
-
-    if (room.timeLeft <= 0) {
-      clearRoomTimer(room);
-      proceedToNextStep(room);
-    }
-  }, 1000);
+  startCountdownTimer(room, 10, () => {
+    proceedToNextStep(room);
+  });
 }
 
 // ========================================================
@@ -308,8 +338,9 @@ function startClassicRevealPhase(room) {
 // ========================================================
 
 function startCompleteDrawingPhase(room) {
-  room.status = 'complete_drawing';
   clearRoomTimer(room);
+  room.status = 'complete_drawing';
+  room.collectingDrawings = false;
 
   const selectedTemplate = getRandomTemplate();
   room.completeData = {
@@ -326,33 +357,29 @@ function startCompleteDrawingPhase(room) {
 
   broadcastRoomUpdate(room);
 
-  room.timeLeft = room.drawTime;
-  io.to(room.code).emit('timerTick', room.timeLeft);
-
-  room.timer = setInterval(() => {
-    room.timeLeft--;
-    io.to(room.code).emit('timerTick', room.timeLeft);
-
-    if (room.timeLeft <= 0) {
-      clearRoomTimer(room);
-      io.to(room.code).emit('requestDrawings');
-    }
-  }, 1000);
+  startCountdownTimer(room, room.drawTime, () => {
+    collectDrawingsAndProceed(
+      room,
+      room.players.map(p => p.id),
+      () => startCompleteVotingPhase(room)
+    );
+  });
 }
 
 function startCompleteVotingPhase(room) {
-  room.status = 'complete_voting';
   clearRoomTimer(room);
+  room.status = 'complete_voting';
+  room.collectingDrawings = false;
   broadcastRoomUpdate(room);
 
-  // Eksik kalan oyuncular varsa boş çizim ata
+  // Eksik kalan oyuncular varsa beyaz tuval ata
   room.players.forEach(p => {
     if (!room.completeData.drawings.some(d => d.playerId === p.id)) {
       room.completeData.drawings.push({
         id: 'drawing_' + p.id.slice(0, 5),
         playerId: p.id,
         playerName: p.name,
-        drawing: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAYdEVYdFNvZnR3YXJlAHBhaW50Lm5ldCA0LjAuNWWFMmUAAAANSURBVBhXY/j///8/AAn7A/0FQ0gAAAAASUVORK5CYII=',
+        drawing: WHITE_PLACEHOLDER_PNG,
         votes: {}
       });
     }
@@ -365,7 +392,7 @@ function startCompleteVotingPhase(room) {
   const publicDrawings = shuffledDrawings.map((d, index) => ({
     id: d.id,
     anonTitle: `Anonim Çizim #${index + 1}`,
-    drawing: d.drawing,
+    drawing: d.drawing || WHITE_PLACEHOLDER_PNG,
     authorId: d.playerId // İstemcide sadece "kendi çizimi mi?" kontrolü için
   }));
 
@@ -377,23 +404,15 @@ function startCompleteVotingPhase(room) {
     duration: 25
   });
 
-  room.timeLeft = 25;
-  io.to(room.code).emit('timerTick', room.timeLeft);
-
-  room.timer = setInterval(() => {
-    room.timeLeft--;
-    io.to(room.code).emit('timerTick', room.timeLeft);
-
-    if (room.timeLeft <= 0) {
-      clearRoomTimer(room);
-      startCompleteRevealPhase(room);
-    }
-  }, 1000);
+  startCountdownTimer(room, 25, () => {
+    startCompleteRevealPhase(room);
+  });
 }
 
 function startCompleteRevealPhase(room) {
-  room.status = 'complete_reveal';
   clearRoomTimer(room);
+  room.status = 'complete_reveal';
+  room.collectingDrawings = false;
 
   // Puanları hesapla: Her çizime verilen oyların toplamı / ortalaması
   const results = room.completeData.drawings.map((item, index) => {
@@ -416,7 +435,7 @@ function startCompleteRevealPhase(room) {
     return {
       anonTitle: `Anonim Çizim #${index + 1}`,
       authorName: item.playerName || (player ? player.name : 'Bilinmeyen'),
-      drawing: item.drawing,
+      drawing: item.drawing || WHITE_PLACEHOLDER_PNG,
       averageScore: avg,
       totalVotes: voteScores.length,
       earnedPoints
@@ -429,6 +448,7 @@ function startCompleteRevealPhase(room) {
   io.to(room.code).emit('completeRevealStart', {
     round: room.currentRound,
     totalRounds: room.totalRounds,
+    duration: 10,
     templateName: room.completeData.template.name,
     results,
     leaderboard: [...room.players].sort((a, b) => b.score - a.score)
@@ -436,18 +456,9 @@ function startCompleteRevealPhase(room) {
 
   broadcastRoomUpdate(room);
 
-  room.timeLeft = 10;
-  io.to(room.code).emit('timerTick', room.timeLeft);
-
-  room.timer = setInterval(() => {
-    room.timeLeft--;
-    io.to(room.code).emit('timerTick', room.timeLeft);
-
-    if (room.timeLeft <= 0) {
-      clearRoomTimer(room);
-      proceedToNextStep(room);
-    }
-  }, 1000);
+  startCountdownTimer(room, 10, () => {
+    proceedToNextStep(room);
+  });
 }
 
 // ========================================================
@@ -455,8 +466,9 @@ function startCompleteRevealPhase(room) {
 // ========================================================
 
 function startCoopPhase1(room) {
-  room.status = 'coop_phase1';
   clearRoomTimer(room);
+  room.status = 'coop_phase1';
+  room.collectingDrawings = false;
 
   // 2'şerli takımlara ayır
   const shuffledPlayers = [...room.players].sort(() => Math.random() - 0.5);
@@ -539,27 +551,24 @@ function startCoopPhase1(room) {
 
   broadcastRoomUpdate(room);
 
-  room.timeLeft = room.drawTime;
-  io.to(room.code).emit('timerTick', room.timeLeft);
-
-  room.timer = setInterval(() => {
-    room.timeLeft--;
-    io.to(room.code).emit('timerTick', room.timeLeft);
-
-    if (room.timeLeft <= 0) {
-      clearRoomTimer(room);
-      io.to(room.code).emit('requestDrawings');
-    }
-  }, 1000);
+  startCountdownTimer(room, room.drawTime, () => {
+    collectDrawingsAndProceed(
+      room,
+      room.coopData.teams.map(t => t.playerA.id),
+      () => startCoopPhase2(room)
+    );
+  });
 }
 
 function startCoopPhase2(room) {
-  room.status = 'coop_phase2';
   clearRoomTimer(room);
+  room.status = 'coop_phase2';
+  room.collectingDrawings = false;
   broadcastRoomUpdate(room);
 
   room.coopData.teams.forEach(team => {
-    const leftDrawing = team.drawingA || 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAYdEVYdFNvZnR3YXJlAHBhaW50Lm5ldCA0LjAuNWWFMmUAAAANSURBVBhXY/j///8/AAn7A/0FQ0gAAAAASUVORK5CYII=';
+    if (!team.drawingA) team.drawingA = WHITE_PLACEHOLDER_PNG;
+    const leftDrawing = team.drawingA;
 
     // Oyuncu B: Sağ yarıyı çizer (Sol yarı kilitli şablon gibi gelir)
     if (team.playerB) {
@@ -575,16 +584,18 @@ function startCoopPhase2(room) {
       });
     }
 
-    // Oyuncu A: Bekler
-    io.to(team.playerA.id).emit('coopPhase2Start', {
-      round: room.currentRound,
-      totalRounds: room.totalRounds,
-      word: team.word,
-      role: 'waiter',
-      leftDrawing: leftDrawing,
-      partnerName: team.playerB ? team.playerB.name : 'Partnerin',
-      duration: room.drawTime
-    });
+    // Oyuncu A: Bekler (tek kişilik takım değilse)
+    if (!team.playerB || team.playerA.id !== team.playerB.id) {
+      io.to(team.playerA.id).emit('coopPhase2Start', {
+        round: room.currentRound,
+        totalRounds: room.totalRounds,
+        word: team.word,
+        role: 'waiter',
+        leftDrawing: leftDrawing,
+        partnerName: team.playerB ? team.playerB.name : 'Partnerin',
+        duration: room.drawTime
+      });
+    }
 
     if (team.playerC) {
       io.to(team.playerC.id).emit('coopPhase2Start', {
@@ -599,23 +610,20 @@ function startCoopPhase2(room) {
     }
   });
 
-  room.timeLeft = room.drawTime;
-  io.to(room.code).emit('timerTick', room.timeLeft);
-
-  room.timer = setInterval(() => {
-    room.timeLeft--;
-    io.to(room.code).emit('timerTick', room.timeLeft);
-
-    if (room.timeLeft <= 0) {
-      clearRoomTimer(room);
-      io.to(room.code).emit('requestDrawings');
-    }
-  }, 1000);
+  startCountdownTimer(room, room.drawTime, () => {
+    const activePhase2Drawers = room.coopData.teams.map(t => (t.playerB ? t.playerB.id : t.playerA.id));
+    collectDrawingsAndProceed(
+      room,
+      activePhase2Drawers,
+      () => startCoopRevealPhase(room)
+    );
+  });
 }
 
 function startCoopRevealPhase(room) {
-  room.status = 'coop_reveal';
   clearRoomTimer(room);
+  room.status = 'coop_reveal';
+  room.collectingDrawings = false;
 
   // Her takımın tamamlanan eserine puan ekle (+100 puan her iki eşe)
   room.coopData.teams.forEach(team => {
@@ -631,30 +639,22 @@ function startCoopRevealPhase(room) {
   const results = room.coopData.teams.map(team => ({
     teamTitle: `${team.playerA.name} & ${team.playerB ? team.playerB.name : ''}${team.playerC ? ' & ' + team.playerC.name : ''} Ortak Eseri`,
     word: team.word,
-    finalDrawing: team.drawingFinal || team.drawingA || ''
+    finalDrawing: team.drawingFinal || team.drawingA || WHITE_PLACEHOLDER_PNG
   }));
 
   io.to(room.code).emit('coopRevealStart', {
     round: room.currentRound,
     totalRounds: room.totalRounds,
+    duration: 10,
     results,
     leaderboard: [...room.players].sort((a, b) => b.score - a.score)
   });
 
   broadcastRoomUpdate(room);
 
-  room.timeLeft = 10;
-  io.to(room.code).emit('timerTick', room.timeLeft);
-
-  room.timer = setInterval(() => {
-    room.timeLeft--;
-    io.to(room.code).emit('timerTick', room.timeLeft);
-
-    if (room.timeLeft <= 0) {
-      clearRoomTimer(room);
-      proceedToNextStep(room);
-    }
-  }, 1000);
+  startCountdownTimer(room, 10, () => {
+    proceedToNextStep(room);
+  });
 }
 
 // ========================================================
@@ -662,6 +662,8 @@ function startCoopRevealPhase(room) {
 // ========================================================
 
 function startRound(room) {
+  clearRoomTimer(room);
+  room.collectingDrawings = false;
   const mode = room.gameMode || 'classic';
   if (mode === 'complete') {
     startCompleteDrawingPhase(room);
@@ -673,10 +675,13 @@ function startRound(room) {
 }
 
 function proceedToNextStep(room) {
+  clearRoomTimer(room);
+  room.collectingDrawings = false;
   if (room.currentRound < room.totalRounds) {
     room.currentRound++;
     startRound(room);
   } else {
+    room.phaseToken++;
     room.status = 'finished';
     const podium = [...room.players].sort((a, b) => b.score - a.score);
     io.to(room.code).emit('gameOver', { podium });
@@ -709,13 +714,17 @@ io.on('connection', (socket) => {
       roundData: [],
       completeData: null,
       coopData: null,
+      lobbyBoardHistory: [],
       timer: null,
+      phaseToken: 0,
+      collectingDrawings: false,
       timeLeft: 0
     };
 
     rooms[code] = room;
     socket.join(code);
     socket.emit('roomCreated', { code, isHost: true });
+    socket.emit('lobby_board_sync', room.lobbyBoardHistory);
     broadcastRoomUpdate(room);
   });
 
@@ -744,6 +753,7 @@ io.on('connection', (socket) => {
 
     socket.join(roomCode);
     socket.emit('roomJoined', { code: roomCode, isHost: false });
+    socket.emit('lobby_board_sync', room.lobbyBoardHistory || []);
     broadcastRoomUpdate(room);
   });
 
@@ -770,22 +780,30 @@ io.on('connection', (socket) => {
 
     room.players.forEach(p => p.score = 0);
     room.currentRound = 1;
+    room.lobbyBoardHistory = [];
+    io.to(room.code).emit('lobby_clear');
     startRound(room);
   });
 
   // 5. Çizimi Gönderme (Tüm modlar için evrensel işleyici)
-  socket.on('submitDrawing', (dataUrl) => {
+  function handleSubmitDrawing(dataUrl) {
     const room = getRoomOfSocket(socket);
     if (!room) return;
+
+    const validDataUrl = (typeof dataUrl === 'string' && dataUrl.startsWith('data:image'))
+      ? dataUrl
+      : WHITE_PLACEHOLDER_PNG;
 
     // Mod 1: Klasik Rush
     if (room.status === 'drawing') {
       const item = room.roundData.find(d => d.drawerId === socket.id);
-      if (item) item.drawing = dataUrl;
+      if (!item) return;
+      item.drawing = validDataUrl;
 
       const allSubmitted = room.roundData.every(d => d.drawing !== null);
       if (allSubmitted) {
         clearRoomTimer(room);
+        room.collectingDrawings = false;
         startClassicGuessingPhase(room);
       }
     }
@@ -793,54 +811,67 @@ io.on('connection', (socket) => {
     else if (room.status === 'complete_drawing') {
       if (!room.completeData) return;
       const player = room.players.find(p => p.id === socket.id);
-      const existing = room.completeData.drawings.find(d => d.playerId === socket.id);
+      if (!player) return;
 
+      const existing = room.completeData.drawings.find(d => d.playerId === socket.id);
       if (!existing) {
         room.completeData.drawings.push({
           id: 'drawing_' + socket.id.slice(0, 5),
           playerId: socket.id,
-          playerName: player ? player.name : 'Oyuncu',
-          drawing: dataUrl,
+          playerName: player.name,
+          drawing: validDataUrl,
           votes: {}
         });
       } else {
-        existing.drawing = dataUrl;
+        existing.drawing = validDataUrl;
       }
 
-      if (room.completeData.drawings.length >= room.players.length) {
+      const activeSubmittedCount = room.players.filter(p =>
+        room.completeData.drawings.some(d => d.playerId === p.id)
+      ).length;
+
+      if (activeSubmittedCount >= room.players.length) {
         clearRoomTimer(room);
+        room.collectingDrawings = false;
         startCompleteVotingPhase(room);
       }
     }
-    // Mod 3: Co-op Aşama 1 (Oyuncu A sol yarıyı gönderir)
+    // Mod 3: Co-op Aşama 1 (Sadece Oyuncu A sol yarıyı gönderir)
     else if (room.status === 'coop_phase1') {
       if (!room.coopData) return;
       const team = room.coopData.teams.find(t => t.playerA.id === socket.id);
-      if (team) {
-        team.drawingA = dataUrl;
-      }
+      if (!team) return;
+
+      team.drawingA = validDataUrl;
 
       const allTeamsPhase1Done = room.coopData.teams.every(t => t.drawingA !== null);
       if (allTeamsPhase1Done) {
         clearRoomTimer(room);
+        room.collectingDrawings = false;
         startCoopPhase2(room);
       }
     }
-    // Mod 3: Co-op Aşama 2 (Oyuncu B final resmi gönderir)
+    // Mod 3: Co-op Aşama 2 (Sadece Oyuncu B final resmi gönderir; tek kişilik takımda A=B'dir)
     else if (room.status === 'coop_phase2') {
       if (!room.coopData) return;
-      const team = room.coopData.teams.find(t => (t.playerB && t.playerB.id === socket.id) || t.playerA.id === socket.id);
-      if (team) {
-        team.drawingFinal = dataUrl;
-      }
+      const team = room.coopData.teams.find(t =>
+        (t.playerB ? t.playerB.id === socket.id : t.playerA.id === socket.id)
+      );
+      if (!team) return;
+
+      team.drawingFinal = validDataUrl;
 
       const allTeamsPhase2Done = room.coopData.teams.every(t => t.drawingFinal !== null);
       if (allTeamsPhase2Done) {
         clearRoomTimer(room);
+        room.collectingDrawings = false;
         startCoopRevealPhase(room);
       }
     }
-  });
+  }
+
+  socket.on('submit_drawing', handleSubmitDrawing);
+  socket.on('submitDrawing', handleSubmitDrawing);
 
   // 6. Tahmin Gönderme (Klasik Mod)
   socket.on('submitGuess', (guess) => {
@@ -892,9 +923,11 @@ io.on('connection', (socket) => {
 
     if (room.status === 'reveal' || room.status === 'complete_reveal' || room.status === 'coop_reveal') {
       clearRoomTimer(room);
+      room.phaseToken++;
       proceedToNextStep(room);
     } else if (room.status === 'complete_voting') {
       clearRoomTimer(room);
+      room.phaseToken++;
       startCompleteRevealPhase(room);
     }
   });
@@ -905,14 +938,73 @@ io.on('connection', (socket) => {
     if (!room) return;
 
     clearRoomTimer(room);
+    room.phaseToken++;
+    room.collectingDrawings = false;
     room.status = 'lobby';
     room.currentRound = 1;
     room.players.forEach(p => p.score = 0);
     room.roundData = [];
     room.completeData = null;
     room.coopData = null;
+    room.lobbyBoardHistory = [];
+    io.to(room.code).emit('lobby_clear');
     broadcastRoomUpdate(room);
     io.to(room.code).emit('lobbyReturned');
+  });
+
+  // 9.5. Lobi Ortak Kara Tahta (Shared Chalkboard) Eventleri
+  socket.on('lobby_draw', (stroke) => {
+    const room = getRoomOfSocket(socket);
+    if (!room || room.status !== 'lobby') return;
+    if (!stroke || typeof stroke.x0 !== 'number' || typeof stroke.y0 !== 'number' || typeof stroke.x1 !== 'number' || typeof stroke.y1 !== 'number') return;
+
+    const player = room.players.find(p => p.id === socket.id);
+    const payload = {
+      x0: stroke.x0,
+      y0: stroke.y0,
+      x1: stroke.x1,
+      y1: stroke.y1,
+      color: typeof stroke.color === 'string' ? stroke.color : '#F8F9FA',
+      size: Math.min(40, Math.max(1, Number(stroke.size) || 5)),
+      isEraser: Boolean(stroke.isEraser),
+      playerId: socket.id,
+      playerName: player ? player.name : 'Oyuncu'
+    };
+
+    if (!Array.isArray(room.lobbyBoardHistory)) {
+      room.lobbyBoardHistory = [];
+    }
+    // Bellek taşmasını önlemek için makul üst sınır (son 8000 segment)
+    if (room.lobbyBoardHistory.length >= 8000) {
+      room.lobbyBoardHistory.shift();
+    }
+    room.lobbyBoardHistory.push({
+      x0: payload.x0,
+      y0: payload.y0,
+      x1: payload.x1,
+      y1: payload.y1,
+      color: payload.color,
+      size: payload.size,
+      isEraser: payload.isEraser
+    });
+
+    socket.to(room.code).emit('lobby_draw', payload);
+  });
+
+  socket.on('lobby_cursor_hide', () => {
+    const room = getRoomOfSocket(socket);
+    if (!room || room.status !== 'lobby') return;
+    socket.to(room.code).emit('lobby_cursor_hide', { playerId: socket.id });
+  });
+
+  socket.on('lobby_clear', () => {
+    const room = getRoomOfSocket(socket);
+    if (!room || room.status !== 'lobby') return;
+    // Sadece Host tahtayı tamamen temizleyebilir
+    if (room.hostId !== socket.id) return;
+
+    room.lobbyBoardHistory = [];
+    io.to(room.code).emit('lobby_clear');
   });
 
   // 10. İstenmeyen Kişiyi Odadan Atma (Kick) - Sadece Host
@@ -932,6 +1024,7 @@ io.on('connection', (socket) => {
       targetSocket.emit('kickedFromRoom', 'Oda kurucusu tarafından odadan çıkarıldınız.');
     }
 
+    io.to(room.code).emit('lobby_cursor_hide', { playerId: targetPlayerId });
     io.to(room.code).emit('playerLeft', {
       name: kickedPlayer.name,
       remainingCount: room.players.length
@@ -958,6 +1051,7 @@ io.on('connection', (socket) => {
       room.hostId = room.players[0].id;
     }
 
+    io.to(room.code).emit('lobby_cursor_hide', { playerId: socket.id });
     io.to(room.code).emit('playerLeft', {
       name: leavingPlayer ? leavingPlayer.name : 'Bir oyuncu',
       remainingCount: room.players.length
@@ -965,7 +1059,14 @@ io.on('connection', (socket) => {
 
     if (room.status !== 'lobby' && room.players.length < 2) {
       clearRoomTimer(room);
+      room.phaseToken++;
+      room.collectingDrawings = false;
       room.status = 'lobby';
+      room.roundData = [];
+      room.completeData = null;
+      room.coopData = null;
+      room.lobbyBoardHistory = [];
+      io.to(room.code).emit('lobby_clear');
       io.to(room.code).emit('gameError', 'Oyuncu sayısı 2\'nin altına düştüğü için oyun lobiye döndürüldü.');
     }
 

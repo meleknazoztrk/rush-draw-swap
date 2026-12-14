@@ -409,7 +409,8 @@
       aspect-ratio: 4 / 3;
       max-height: 260px;
       border-radius: 12px;
-      background: #ffffff;
+      background: #FFFFFF !important;
+      background-color: #FFFFFF !important;
       object-fit: contain;
       border: 2px solid var(--accent);
       box-shadow: 0 0 15px rgba(217, 70, 239, 0.25);
@@ -460,7 +461,8 @@
       width: 100%;
       height: 180px;
       object-fit: contain;
-      background: #fff;
+      background: #FFFFFF !important;
+      background-color: #FFFFFF !important;
       border-radius: 8px;
       margin-bottom: 8px;
       border: 1px solid #3b136f;
@@ -511,7 +513,8 @@
       width: 100%;
       height: 160px;
       object-fit: contain;
-      background: #fff;
+      background: #FFFFFF !important;
+      background-color: #FFFFFF !important;
       border-radius: 8px;
       margin-bottom: 6px;
     }
@@ -580,6 +583,258 @@
       line-height: 1.4;
     }
     .network-info-box strong { color: #fdf4ff; }
+
+    /* ========================================================
+       LOBİ GENİŞ DÜZEN & İNTERAKTİF ORTAK KARA TAHTA
+       ======================================================== */
+    .card.lobby-card {
+      max-width: 960px;
+      padding: 20px;
+    }
+
+    .lobby-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (min-width: 840px) {
+      .lobby-grid {
+        grid-template-columns: 360px 1fr;
+        gap: 22px;
+        align-items: stretch;
+      }
+    }
+
+    .lobby-controls-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .chalkboard-col {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+    }
+
+    .chalkboard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chalkboard-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #f0abfc;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chalkboard-live-badge {
+      font-size: 11px;
+      color: #8ce99a;
+      background: rgba(140, 233, 154, 0.12);
+      border: 1px solid rgba(140, 233, 154, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .chalkboard-frame {
+      background: linear-gradient(145deg, #7c4d28, #4d2e14 60%, #633c1c);
+      padding: 10px 10px 0 10px;
+      border-radius: 16px;
+      box-shadow:
+        0 14px 32px rgba(0, 0, 0, 0.65),
+        inset 0 2px 3px rgba(255, 225, 190, 0.25),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.55);
+      border: 2px solid #3a200c;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .chalkboard-surface {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      background-color: #233329;
+      background-image:
+        radial-gradient(ellipse at 30% 25%, rgba(255, 255, 255, 0.05) 0%, transparent 55%),
+        radial-gradient(ellipse at 75% 75%, rgba(255, 255, 255, 0.04) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, #233329 0%, #19261e 85%, #121c16 100%);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.72);
+      border: 2px solid #131c17;
+    }
+
+    /* Hafif tebeşir tozu ve silgi izi dokusu */
+    .chalkboard-surface::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 24px 24px, 13px 13px;
+      background-position: 0 0, 6px 8px;
+      opacity: 0.45;
+      z-index: 1;
+    }
+
+    .chalkboard-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      text-align: center;
+      pointer-events: none;
+      z-index: 2;
+      font-family: 'Segoe Print', 'Comic Sans MS', 'Bradley Hand', cursive, sans-serif;
+      font-size: clamp(16px, 2.5vw, 22px);
+      color: rgba(248, 249, 250, 0.34);
+      text-shadow: 0 0 8px rgba(248, 249, 250, 0.15);
+      transform: rotate(-1.5deg);
+      transition: opacity 0.25s ease;
+    }
+
+    .chalkboard-placeholder small {
+      margin-top: 6px;
+      font-size: 12px;
+      color: rgba(255, 224, 102, 0.35);
+    }
+
+    #chalkboardCanvas {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: transparent;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .chalkboard-cursors-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      overflow: hidden;
+    }
+
+    .remote-chalk-cursor {
+      position: absolute;
+      transform: translate(6px, -22px);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #f8f9fa;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      transition: left 0.06s linear, top 0.06s linear;
+    }
+
+    /* Tebeşir Rafı (Chalk Tray) */
+    .chalk-tray {
+      background: linear-gradient(180deg, #5d3a1e 0%, #3d230e 100%);
+      margin: 8px -10px 0 -10px;
+      padding: 8px 12px;
+      border-radius: 0 0 14px 14px;
+      border-top: 2px solid #8c5a32;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      box-shadow: inset 0 2px 5px rgba(255, 230, 200, 0.15);
+    }
+
+    .chalk-sticks {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chalk-stick {
+      width: 28px;
+      height: 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      border: 2px solid rgba(0, 0, 0, 0.25);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45), inset 0 2px 2px rgba(255, 255, 255, 0.5);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .chalk-stick:hover {
+      transform: translateY(-2px);
+    }
+
+    .chalk-stick.active {
+      transform: translateY(-4px) scale(1.12);
+      border-color: #ffffff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.8), 0 4px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    .chalk-tray-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chalk-eraser-btn {
+      width: auto;
+      min-height: 30px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
+      color: #1e293b;
+      font-size: 11px;
+      font-weight: 800;
+      border: 2px solid #475569;
+      border-bottom: 4px solid #334155;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+    }
+
+    .chalk-eraser-btn.active {
+      border-color: #ffe066;
+      box-shadow: 0 0 10px rgba(255, 224, 102, 0.75);
+      transform: translateY(-2px);
+    }
+
+    .chalk-clear-btn {
+      width: auto;
+      min-height: 30px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid #f87171;
+    }
+    .chalk-clear-btn:hover {
+      background: #b91c1c;
+    }
   </style>
 </head>
 <body>
@@ -611,68 +866,111 @@
     </div>
   </div>
 
-  <!-- 2. ODA LOBİSİ & MOD SEÇİMİ -->
-  <div id="screenLobby" class="card hidden">
-    <h2>Lobi Odası</h2>
-    <p class="sub">Arkadaşlarına bu kodu veya linki gönder, odaya sadece davetliler girebilir!</p>
+  <!-- 2. ODA LOBİSİ, MOD SEÇİMİ & ORTAK KARA TAHTA -->
+  <div id="screenLobby" class="card lobby-card hidden">
+    <div class="lobby-grid">
+      <!-- Sol Sütun: Lobi Kontrolleri -->
+      <div class="lobby-controls-col">
+        <div>
+          <h2>Lobi Odası</h2>
+          <p class="sub">Arkadaşlarına bu kodu veya linki gönder, odaya sadece davetliler girebilir!</p>
 
-    <div class="code-box">
-      <div>
-        <span style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); display: block;">ODA KODU</span>
-        <span class="code-text" id="displayRoomCode">----</span>
+          <div class="code-box">
+            <div>
+              <span style="font-size: 10px; text-transform: uppercase; color: var(--text-muted); display: block;">ODA KODU</span>
+              <span class="code-text" id="displayRoomCode">----</span>
+            </div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <button class="btn-secondary btn-sm" onclick="copyRoomCode()">📋 Kodu Kopyala</button>
+              <button class="btn-accent btn-sm" onclick="copyInviteLink()">🔗 Davet Linki</button>
+            </div>
+          </div>
+
+          <!-- OYUN MODU SEÇİCİ (Host Kontrolünde) -->
+          <div class="mode-select-box">
+            <label>🎮 Oyun Modu:</label>
+            <select id="selectGameMode" onchange="handleSettingChange()">
+              <option value="classic" selected>⚡ Klasik Rush (Eşli Takas & Tahmin)</option>
+              <option value="complete">🧩 Resmi Tamamla (Yarım Şablon & Kör Puanlama)</option>
+              <option value="coop">🤝 Eşli Yarım Çizim (Co-op Split)</option>
+            </select>
+            <div class="mode-description" id="modeDescriptionText">
+              Kelimeni çiz, partnerinle takas et ve gelen çizimi gizlice tahmin et!
+            </div>
+          </div>
+
+          <!-- Host Ayarları (Tur & Süre) -->
+          <div class="room-settings">
+            <div class="setting-group">
+              <label>Tur Sayısı:</label>
+              <select id="selectRounds" onchange="handleSettingChange()">
+                <option value="1">1 Tur</option>
+                <option value="3" selected>3 Tur</option>
+                <option value="5">5 Tur</option>
+              </select>
+            </div>
+            <div class="setting-group">
+              <label>Çizim Süresi:</label>
+              <select id="selectDrawTime" onchange="handleSettingChange()">
+                <option value="10">10 Saniye ⚡ (Rush!)</option>
+                <option value="15" selected>15 Saniye</option>
+                <option value="20">20 Saniye</option>
+                <option value="30">30 Saniye</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Oyuncu Listesi -->
+          <div class="player-list-container">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <strong style="font-size: 12px; color: #fdf4ff;">Katılan Oyuncular (<span id="lobbyPlayerCount">0</span>)</strong>
+              <span id="lobbyStatusHint" style="font-size: 11px; color: var(--text-muted);">En az 2 kişi bekleniyor...</span>
+            </div>
+            <ul class="player-list" id="lobbyPlayerList"></ul>
+          </div>
+        </div>
+
+        <button class="btn-accent" id="startBtn" onclick="handleStartGame()" disabled>
+          🚀 Oyunu Başlat
+        </button>
       </div>
-      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-        <button class="btn-secondary btn-sm" onclick="copyRoomCode()">📋 Kodu Kopyala</button>
-        <button class="btn-accent btn-sm" onclick="copyInviteLink()">🔗 Davet Linki</button>
+
+      <!-- Sağ Sütun: İnteraktif Ortak Kara Tahta (Shared Chalkboard Lobby) -->
+      <div class="chalkboard-col">
+        <div class="chalkboard-header">
+          <span class="chalkboard-title">🖍️ Ortak Kara Tahta</span>
+          <span class="chalkboard-live-badge" id="chalkLiveStatus">● Canlı Ortak Tahta</span>
+        </div>
+
+        <div class="chalkboard-frame">
+          <div class="chalkboard-surface">
+            <div class="chalkboard-placeholder" id="chalkboardPlaceholder">
+              Oyun başlayana kadar tahtayı karala!
+              <small>Odadaki herkes aynı anda çizebilir</small>
+            </div>
+            <canvas id="chalkboardCanvas" width="600" height="400"></canvas>
+            <div class="chalkboard-cursors-layer" id="chalkboardCursorsLayer"></div>
+          </div>
+
+          <!-- Tebeşir Rafı -->
+          <div class="chalk-tray">
+            <div class="chalk-sticks">
+              <div class="chalk-stick active" style="background:#F8F9FA" title="Tebeşir Beyazı" onclick="selectChalkColor('#F8F9FA', this)"></div>
+              <div class="chalk-stick" style="background:#FFE066" title="Pastel Sarı" onclick="selectChalkColor('#FFE066', this)"></div>
+              <div class="chalk-stick" style="background:#FFA8A8" title="Pastel Pembe" onclick="selectChalkColor('#FFA8A8', this)"></div>
+              <div class="chalk-stick" style="background:#74C0FC" title="Pastel Mavi" onclick="selectChalkColor('#74C0FC', this)"></div>
+              <div class="chalk-stick" style="background:#8CE99A" title="Pastel Yeşil" onclick="selectChalkColor('#8CE99A', this)"></div>
+              <div class="chalk-stick" style="background:#D0BFFF" title="Pastel Lila" onclick="selectChalkColor('#D0BFFF', this)"></div>
+            </div>
+
+            <div class="chalk-tray-actions">
+              <button class="chalk-eraser-btn" id="chalkEraserBtn" onclick="toggleChalkEraser(this)" title="Tahta Silgisi">🧽 Silgi</button>
+              <button class="chalk-clear-btn hidden" id="clearChalkboardBtn" onclick="handleClearChalkboard()" title="Tüm Tahtayı Temizle">🧹 Temizle</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
-
-    <!-- OYUN MODU SEÇİCİ (Host Kontrolünde) -->
-    <div class="mode-select-box">
-      <label>🎮 Oyun Modu:</label>
-      <select id="selectGameMode" onchange="handleSettingChange()">
-        <option value="classic" selected>⚡ Klasik Rush (Eşli Takas & Tahmin)</option>
-        <option value="complete">🧩 Resmi Tamamla (Yarım Şablon & Kör Puanlama)</option>
-        <option value="coop">🤝 Eşli Yarım Çizim (Co-op Split)</option>
-      </select>
-      <div class="mode-description" id="modeDescriptionText">
-        Kelimeni çiz, partnerinle takas et ve gelen çizimi gizlice tahmin et!
-      </div>
-    </div>
-
-    <!-- Host Ayarları (Tur & Süre) -->
-    <div class="room-settings">
-      <div class="setting-group">
-        <label>Tur Sayısı:</label>
-        <select id="selectRounds" onchange="handleSettingChange()">
-          <option value="1">1 Tur</option>
-          <option value="3" selected>3 Tur</option>
-          <option value="5">5 Tur</option>
-        </select>
-      </div>
-      <div class="setting-group">
-        <label>Çizim Süresi:</label>
-        <select id="selectDrawTime" onchange="handleSettingChange()">
-          <option value="10">10 Saniye ⚡ (Rush!)</option>
-          <option value="15" selected>15 Saniye</option>
-          <option value="20">20 Saniye</option>
-          <option value="30">30 Saniye</option>
-        </select>
-      </div>
-    </div>
-
-    <!-- Oyuncu Listesi -->
-    <div class="player-list-container">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <strong style="font-size: 12px; color: #fdf4ff;">Katılan Oyuncular (<span id="lobbyPlayerCount">0</span>)</strong>
-        <span id="lobbyStatusHint" style="font-size: 11px; color: var(--text-muted);">En az 2 kişi bekleniyor...</span>
-      </div>
-      <ul class="player-list" id="lobbyPlayerList"></ul>
-    </div>
-
-    <button class="btn-accent" id="startBtn" onclick="handleStartGame()" disabled>
-      🚀 Oyunu Başlat
-    </button>
   </div>
 
   <!-- 3. EVRENSEL ÇİZİM AŞAMASI EKRANI -->
@@ -690,7 +988,7 @@
 
     <!-- Canvas Wrapper (Kilitleme Katmanları Dahil) -->
     <div class="canvas-wrapper" id="canvasWrapper">
-      <canvas id="canvas" width="400" height="300"></canvas>
+      <canvas id="gameCanvas" width="400" height="300"></canvas>
       <div class="canvas-lock-overlay lock-left hidden" id="lockOverlayLeft">
         <span>🔒 KİLİTLİ</span>
         <span style="font-size: 10px; font-weight: normal; margin-top: 4px;">Bu yarıya çizilemez</span>
@@ -722,9 +1020,12 @@
       <button class="btn-danger btn-sm" onclick="clearCanvas()">Temizle</button>
     </div>
 
-    <button class="btn-accent" style="margin-top: 10px;" onclick="finishDrawingEarly()">
+    <button class="btn-accent" id="finishDrawBtn" style="margin-top: 10px;" onclick="finishDrawingEarly()">
       ✓ Çizimi Tamamladım
     </button>
+    <div id="drawSubmittedBanner" class="waiting-box hidden" style="margin-top: 10px;">
+      ⏳ Çizimin teslim edildi! Diğer oyuncuların bitirmesi bekleniyor...
+    </div>
   </div>
 
   <!-- 4. KLASİK MOD: TAHMİN AŞAMASI EKRANI -->
@@ -866,6 +1167,14 @@
     let currentRoomCode = '';
     let isRoomHost = false;
     let currentGameMode = 'classic';
+    let isInLobby = true;
+
+    // İstemci Zamanlayıcı & Çizim Senkronizasyon Değişkenleri
+    let clientInterval = null;
+    let activeTimerElementId = null;
+    let isActiveGameDrawer = false;
+    let hasSubmittedCurrentDrawing = false;
+    let latestGameDrawingDataUrl = null;
 
     // Çizim Kısıtlama Durumu: 'all' (Tüm tuval) | 'left' (Sadece Sol x < 200) | 'right' (Sadece Sağ x >= 200)
     let currentDrawingConstraint = 'all';
@@ -877,6 +1186,41 @@
       complete: 'Sol taraftaki kilitli şablonun sağ yarısını tamamla, herkesin çizimine 1-5 yıldız ver!',
       coop: '2 kişilik takım! Eşin sol yarıyı, sen sağ yarıyı çizerek ortak bir eser yaratın!'
     };
+
+    function clearClientTimer() {
+      if (clientInterval) {
+        clearInterval(clientInterval);
+        clientInterval = null;
+      }
+      activeTimerElementId = null;
+    }
+
+    function startClientTimer(duration, elementId) {
+      clearClientTimer();
+      let remaining = Math.max(0, parseInt(duration, 10) || 0);
+      activeTimerElementId = elementId;
+
+      const el = document.getElementById(elementId);
+      if (el) el.innerText = remaining;
+
+      clientInterval = setInterval(() => {
+        remaining--;
+        if (remaining < 0) {
+          clearClientTimer();
+          return;
+        }
+        const target = document.getElementById(elementId);
+        if (target) target.innerText = remaining;
+      }, 1000);
+    }
+
+    function validateDrawingSrc(src, contextLabel) {
+      if (!src || typeof src !== 'string' || !src.startsWith('data:image')) {
+        console.error(`[Görsel Hatası - ${contextLabel}] Çizim verisi boş veya geçersiz:`, src);
+        return '';
+      }
+      return src;
+    }
 
     // Ekran Geçiş Yardımcısı
     function showScreen(screenId) {
@@ -892,6 +1236,14 @@
           else el.classList.add('hidden');
         }
       });
+
+      isInLobby = (screenId === 'screenLobby' || screenId === 'screenEntry');
+      if (screenId !== 'screenDraw') {
+        isDrawing = false;
+      }
+      if (screenId !== 'screenLobby') {
+        isChalkDrawing = false;
+      }
       window.scrollTo(0, 0);
     }
 
@@ -1011,6 +1363,10 @@
     }
 
     socket.on('lobbyReturned', () => {
+      clearClientTimer();
+      isActiveGameDrawer = false;
+      hasSubmittedCurrentDrawing = false;
+      latestGameDrawingDataUrl = null;
       showScreen('screenLobby');
     });
 
@@ -1046,9 +1402,11 @@
 
       const hintEl = document.getElementById('lobbyStatusHint');
       const startBtn = document.getElementById('startBtn');
+      const clearChalkBtn = document.getElementById('clearChalkboardBtn');
 
       if (isRoomHost) {
         startBtn.classList.remove('hidden');
+        if (clearChalkBtn) clearChalkBtn.classList.remove('hidden');
         if (room.players.length < 2) {
           hintEl.innerText = 'En az 2 kişi bekleniyor...';
           startBtn.disabled = true;
@@ -1059,10 +1417,14 @@
         }
       } else {
         startBtn.classList.add('hidden');
+        if (clearChalkBtn) clearChalkBtn.classList.add('hidden');
         hintEl.innerText = 'Oda kurucusunun başlatması bekleniyor...';
       }
 
       if (room.status === 'lobby') {
+        clearClientTimer();
+        isActiveGameDrawer = false;
+        hasSubmittedCurrentDrawing = false;
         showScreen('screenLobby');
       }
     });
@@ -1079,7 +1441,7 @@
     // 2. CANVAS & 15 VEKTÖREL ŞABLON ÇİZİM MOTORU
     // ========================================================
 
-    const canvas = document.getElementById('canvas');
+    const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     let isDrawing = false;
     let currentColor = '#000000';
@@ -1427,6 +1789,30 @@
       ctx.restore();
     }
 
+    function backupCurrentGameDrawing() {
+      try {
+        const dataUrl = canvas.toDataURL('image/png');
+        if (dataUrl && dataUrl.startsWith('data:image')) {
+          latestGameDrawingDataUrl = dataUrl;
+        }
+      } catch (err) {
+        console.error('Canvas yedeği alınamadı:', err);
+      }
+    }
+
+    function resetDrawSubmissionUI() {
+      hasSubmittedCurrentDrawing = false;
+      const finishBtn = document.getElementById('finishDrawBtn');
+      const submittedBanner = document.getElementById('drawSubmittedBanner');
+      if (finishBtn) {
+        finishBtn.classList.remove('hidden');
+        finishBtn.disabled = false;
+      }
+      if (submittedBanner) {
+        submittedBanner.classList.add('hidden');
+      }
+    }
+
     // Tuvali Sıfırla ve Gerekirse Şablonu Çiz
     function initCanvas() {
       ctx.fillStyle = '#ffffff';
@@ -1440,8 +1826,12 @@
       if (currentBaseDrawingData) {
         const img = new Image();
         img.onload = () => {
-          ctx.drawImage(img, 0, 0);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           drawCenterGuideLine();
+          backupCurrentGameDrawing();
+        };
+        img.onerror = () => {
+          console.error('[Co-op Aşama 2] Sol yarı resmi yüklenemedi:', currentBaseDrawingData);
         };
         img.src = currentBaseDrawingData;
         return;
@@ -1456,6 +1846,8 @@
       if (currentDrawingConstraint !== 'all') {
         drawCenterGuideLine();
       }
+
+      backupCurrentGameDrawing();
     }
 
     function drawCenterGuideLine() {
@@ -1501,6 +1893,7 @@
     }
 
     function clearCanvas() {
+      if (!isActiveGameDrawer || hasSubmittedCurrentDrawing) return;
       initCanvas();
     }
 
@@ -1528,6 +1921,7 @@
     }
 
     function startDraw(e) {
+      if (!isActiveGameDrawer || hasSubmittedCurrentDrawing) return;
       const { x, y } = getCanvasCoords(e);
       if (!isPointAllowed(x)) return;
 
@@ -1535,10 +1929,13 @@
       isDrawing = true;
       ctx.beginPath();
       ctx.moveTo(x, y);
+      // Tek nokta vuruşlarında da görünür olması için küçük bir çizgi/nokta
+      ctx.lineTo(x + 0.1, y + 0.1);
+      ctx.stroke();
     }
 
     function moveDraw(e) {
-      if (!isDrawing) return;
+      if (!isDrawing || !isActiveGameDrawer || hasSubmittedCurrentDrawing) return;
       if (e.cancelable) e.preventDefault();
 
       let { x, y } = getCanvasCoords(e);
@@ -1558,6 +1955,7 @@
       if (isDrawing) {
         ctx.closePath();
         isDrawing = false;
+        backupCurrentGameDrawing();
       }
     }
 
@@ -1570,22 +1968,52 @@
     window.addEventListener('touchend', stopDraw);
     window.addEventListener('touchcancel', stopDraw);
 
-    function finishDrawingEarly() {
-      const dataUrl = canvas.toDataURL('image/png');
-      socket.emit('submitDrawing', dataUrl);
-      alert('Çizimin gönderildi! Diğer oyuncular bekleniyor...');
+    function getBestGameDrawingDataUrl() {
+      if (isDrawing) {
+        stopDraw();
+      }
+      const drawScreenVisible = !document.getElementById('screenDraw').classList.contains('hidden');
+      if (drawScreenVisible && canvas.width > 0 && canvas.height > 0) {
+        backupCurrentGameDrawing();
+      }
+      return latestGameDrawingDataUrl || canvas.toDataURL('image/png');
     }
 
-    socket.on('requestDrawings', () => {
-      const dataUrl = canvas.toDataURL('image/png');
-      socket.emit('submitDrawing', dataUrl);
-    });
+    function finishDrawingEarly() {
+      if (!isActiveGameDrawer || hasSubmittedCurrentDrawing) return;
+      hasSubmittedCurrentDrawing = true;
+      const dataUrl = getBestGameDrawingDataUrl();
+      socket.emit('submit_drawing', dataUrl);
+
+      const finishBtn = document.getElementById('finishDrawBtn');
+      const submittedBanner = document.getElementById('drawSubmittedBanner');
+      if (finishBtn) {
+        finishBtn.disabled = true;
+        finishBtn.classList.add('hidden');
+      }
+      if (submittedBanner) {
+        submittedBanner.classList.remove('hidden');
+      }
+    }
+
+    function handleServerDrawingRequest() {
+      if (!isActiveGameDrawer || hasSubmittedCurrentDrawing) return;
+      hasSubmittedCurrentDrawing = true;
+      const dataUrl = getBestGameDrawingDataUrl();
+      socket.emit('submit_drawing', dataUrl);
+    }
+
+    socket.on('request_drawing', handleServerDrawingRequest);
+    socket.on('requestDrawings', handleServerDrawingRequest);
 
     // ========================================================
     // 3. MOD 1: KLASİK RUSH EVENTLERİ
     // ========================================================
 
     socket.on('drawingStart', (data) => {
+      clearClientTimer();
+      isActiveGameDrawer = true;
+      resetDrawSubmissionUI();
       showScreen('screenDraw');
       currentDrawingConstraint = 'all';
       currentTemplateId = null;
@@ -1593,26 +2021,33 @@
       updateLockOverlays();
 
       document.getElementById('drawRoundBadge').innerText = `Tur ${data.round} / ${data.totalRounds}`;
-      document.getElementById('drawTimer').innerText = data.duration;
       document.getElementById('drawTaskHint').innerText = 'Çizmen Gereken Kelime:';
       document.getElementById('targetWord').innerText = data.word;
       document.getElementById('partnerHintText').classList.remove('hidden');
       document.getElementById('partnerGuesserName').innerText = data.partnerName;
       initCanvas();
+      startClientTimer(data.duration, 'drawTimer');
     });
 
     socket.on('guessingStart', (data) => {
+      clearClientTimer();
+      isActiveGameDrawer = false;
+      hasSubmittedCurrentDrawing = false;
       showScreen('screenGuess');
       document.getElementById('guessRoundBadge').innerText = `Tur ${data.round} / ${data.totalRounds}`;
-      document.getElementById('guessTimer').innerText = data.duration;
       document.getElementById('artistName').innerText = data.artistName + ' adlı arkadaşının';
-      document.getElementById('receivedDrawingImg').src = data.drawing;
+
+      const imgEl = document.getElementById('receivedDrawingImg');
+      const validSrc = validateDrawingSrc(data.drawing, 'Tahmin Ekranı');
+      imgEl.onerror = () => console.error('[Tahmin Ekranı] Görsel yüklenemedi:', imgEl.src);
+      imgEl.src = validSrc;
 
       document.getElementById('guessInputArea').classList.remove('hidden');
       document.getElementById('guessWaitArea').classList.add('hidden');
       document.getElementById('guessInput').value = '';
       document.getElementById('guessInput').disabled = false;
       document.getElementById('guessInput').focus();
+      startClientTimer(data.duration, 'guessTimer');
     });
 
     document.getElementById('guessInput').addEventListener('keydown', (e) => {
@@ -1634,17 +2069,20 @@
     });
 
     socket.on('revealStart', (data) => {
+      clearClientTimer();
+      isActiveGameDrawer = false;
       showScreen('screenReveal');
       document.getElementById('revealRoundBadge').innerText = `Tur ${data.round} / ${data.totalRounds} Sonu`;
-      document.getElementById('revealTimer').innerText = '10';
 
       const container = document.getElementById('revealCardsContainer');
-      container.innerHTML = data.results.map(r => `
+      container.innerHTML = data.results.map(r => {
+        const imgSrc = validateDrawingSrc(r.drawing, `Klasik Sergi - ${r.drawerName}`);
+        return `
         <div class="reveal-card">
           <div class="reveal-header">
             <span>🎨 Çizen: <b>${r.drawerName}</b> (Kelime: <b style="color:#38bdf8">${r.word}</b>)</span>
           </div>
-          <img src="${r.drawing}" class="reveal-img" alt="Çizim">
+          <img src="${imgSrc}" class="reveal-img" alt="Çizim" onerror="console.error('[Klasik Sergi] Resim yüklenemedi:', this.src)">
           <div class="reveal-footer">
             <span>🤔 Tahmin: <b>${r.guesserName}</b> &rarr; "<i>${r.guess}</i>"</span>
             <span class="status-badge ${r.isCorrect ? 'badge-correct' : 'badge-wrong'}">
@@ -1652,7 +2090,9 @@
             </span>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
+      startClientTimer(data.duration || 10, 'revealTimer');
     });
 
     // ========================================================
@@ -1660,6 +2100,9 @@
     // ========================================================
 
     socket.on('completeDrawingStart', (data) => {
+      clearClientTimer();
+      isActiveGameDrawer = true;
+      resetDrawSubmissionUI();
       showScreen('screenDraw');
       currentDrawingConstraint = 'right'; // Sol kilitli, sağa çizilecek
       currentTemplateId = data.template.id;
@@ -1667,22 +2110,25 @@
       updateLockOverlays();
 
       document.getElementById('drawRoundBadge').innerText = `Tur ${data.round} / ${data.totalRounds}`;
-      document.getElementById('drawTimer').innerText = data.duration;
       document.getElementById('drawTaskHint').innerText = 'Yarısını Tamamlaman Gereken Şablon:';
       document.getElementById('targetWord').innerText = data.template.name;
       document.getElementById('partnerHintText').classList.add('hidden');
 
       initCanvas();
+      startClientTimer(data.duration, 'drawTimer');
     });
 
     socket.on('completeVotingStart', (data) => {
+      clearClientTimer();
+      isActiveGameDrawer = false;
+      hasSubmittedCurrentDrawing = false;
       showScreen('screenCompleteVoting');
       document.getElementById('votingRoundBadge').innerText = `Tur ${data.round} / ${data.totalRounds} Oylama`;
-      document.getElementById('votingTimer').innerText = data.duration;
 
       const container = document.getElementById('votingCardsContainer');
       container.innerHTML = data.drawings.map(d => {
         const isMyDrawing = d.authorId === socket.id;
+        const imgSrc = validateDrawingSrc(d.drawing, `Oylama - ${d.anonTitle}`);
 
         return `
           <div class="voting-card">
@@ -1690,7 +2136,7 @@
               <span>${d.anonTitle}</span>
               <span style="font-size:11px; color:#38bdf8;">Şablon: ${data.templateName}</span>
             </div>
-            <img src="${d.drawing}" class="voting-img" alt="Çizim">
+            <img src="${imgSrc}" class="voting-img" alt="Çizim" onerror="console.error('[Oylama] Resim yüklenemedi:', this.src)">
             ${isMyDrawing ? `
               <div style="font-size:12px; color:#c084fc; text-align:center; padding: 6px;">
                 ✨ <b>Senin Eserin</b> (Kendi çizimine oy veremezsin)
@@ -1708,6 +2154,7 @@
           </div>
         `;
       }).join('');
+      startClientTimer(data.duration, 'votingTimer');
     });
 
     function rateDrawing(drawingId, score) {
@@ -1728,24 +2175,29 @@
     }
 
     socket.on('completeRevealStart', (data) => {
+      clearClientTimer();
+      isActiveGameDrawer = false;
       showScreen('screenCompleteReveal');
       document.getElementById('completeRevealRoundBadge').innerText = `Tur ${data.round} / ${data.totalRounds} Sonuçları`;
-      document.getElementById('completeRevealTimer').innerText = '10';
 
       const container = document.getElementById('completeRevealCardsContainer');
-      container.innerHTML = data.results.map((r, idx) => `
+      container.innerHTML = data.results.map((r, idx) => {
+        const imgSrc = validateDrawingSrc(r.drawing, `Oylama Sonucu - ${r.authorName}`);
+        return `
         <div class="reveal-card">
           <div class="reveal-header">
             <span>${idx === 0 ? '👑 1.' : idx === 1 ? '🥈 2.' : idx === 2 ? '🥉 3.' : `#${idx + 1}`} 🎨 Çizen: <b>${r.authorName}</b></span>
             <span style="color:#facc15; font-weight:800;">⭐ ${r.averageScore} / 5</span>
           </div>
-          <img src="${r.drawing}" class="reveal-img" alt="Tamamlanan Eser">
+          <img src="${imgSrc}" class="reveal-img" alt="Tamamlanan Eser" onerror="console.error('[Oylama Sonucu] Resim yüklenemedi:', this.src)">
           <div class="reveal-footer">
             <span>🗳️ Toplam ${r.totalVotes} Oy Alındı</span>
             <span class="status-badge badge-correct">+${r.earnedPoints} Puan</span>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
+      startClientTimer(data.duration || 10, 'completeRevealTimer');
     });
 
     // ========================================================
@@ -1753,7 +2205,10 @@
     // ========================================================
 
     socket.on('coopPhase1Start', (data) => {
+      clearClientTimer();
       if (data.role === 'drawer') {
+        isActiveGameDrawer = true;
+        resetDrawSubmissionUI();
         showScreen('screenDraw');
         currentDrawingConstraint = 'left'; // Oyuncu A sol yarıyı çizer
         currentTemplateId = null;
@@ -1761,74 +2216,86 @@
         updateLockOverlays();
 
         document.getElementById('drawRoundBadge').innerText = `Tur ${data.round} (Aşama 1 - Sol Yarı)`;
-        document.getElementById('drawTimer').innerText = data.duration;
         document.getElementById('drawTaskHint').innerText = 'Ortak Kelimeniz (SOL YARISINI ÇİZ):';
         document.getElementById('targetWord').innerText = data.word;
         document.getElementById('partnerHintText').classList.remove('hidden');
         document.getElementById('partnerGuesserName').innerText = `${data.partnerName} (Sağ Yarıyı O Çizecek)`;
 
         initCanvas();
+        startClientTimer(data.duration, 'drawTimer');
       } else {
         // Waiter (Oyuncu B bekler)
+        isActiveGameDrawer = false;
+        hasSubmittedCurrentDrawing = false;
         showScreen('screenCoopWait');
         document.getElementById('coopWaitBadge').innerText = `Tur ${data.round} (Aşama 1)`;
-        document.getElementById('coopWaitTimer').innerText = data.duration;
         document.getElementById('coopWaitHint').innerText = `Eşin "${data.partnerName}" sol yarıyı çiziyor...`;
         document.getElementById('coopWaitContent').innerHTML = `
           <div style="font-size:16px; margin-bottom:8px;">Kelimeniz: <b style="color:#38bdf8;">${data.word}</b></div>
           <p style="font-size:12px; color:#c084fc;">Şu an eşin tuvalin sol yarısını çiziyor. Süre bittiğinde tuval sana geçecek ve sağ yarısını tamamlayacaksın!</p>
         `;
+        startClientTimer(data.duration, 'coopWaitTimer');
       }
     });
 
     socket.on('coopPhase2Start', (data) => {
+      clearClientTimer();
       if (data.role === 'drawer') {
+        isActiveGameDrawer = true;
+        resetDrawSubmissionUI();
         showScreen('screenDraw');
         currentDrawingConstraint = 'right'; // Oyuncu B sağ yarıyı çizer
         currentTemplateId = null;
-        currentBaseDrawingData = data.leftDrawing;
+        currentBaseDrawingData = validateDrawingSrc(data.leftDrawing, 'Co-op Aşama 2 Base');
         updateLockOverlays();
 
         document.getElementById('drawRoundBadge').innerText = `Tur ${data.round} (Aşama 2 - Sağ Yarı)`;
-        document.getElementById('drawTimer').innerText = data.duration;
         document.getElementById('drawTaskHint').innerText = 'Eşinin Çizimini Tamamla (SAĞ YARI):';
         document.getElementById('targetWord').innerText = data.word;
         document.getElementById('partnerHintText').classList.remove('hidden');
         document.getElementById('partnerGuesserName').innerText = `${data.partnerName} (Sol Yarıyı O Çizdi)`;
 
         initCanvas();
+        startClientTimer(data.duration, 'drawTimer');
       } else {
         // Waiter (Oyuncu A bekler)
+        isActiveGameDrawer = false;
+        hasSubmittedCurrentDrawing = false;
         showScreen('screenCoopWait');
         document.getElementById('coopWaitBadge').innerText = `Tur ${data.round} (Aşama 2)`;
-        document.getElementById('coopWaitTimer').innerText = data.duration;
         document.getElementById('coopWaitHint').innerText = `Eşin "${data.partnerName}" sağ yarıyı tamamlıyor...`;
         document.getElementById('coopWaitContent').innerHTML = `
           <div style="font-size:16px; margin-bottom:8px;">Kelimeniz: <b style="color:#38bdf8;">${data.word}</b></div>
           <p style="font-size:12px; color:#c084fc;">Çizdiğin sol yarı eşine iletildi. Şu an sağ yarıyı tamamlıyor! Birazdan ortak eseriniz sergilenecek.</p>
         `;
+        startClientTimer(data.duration, 'coopWaitTimer');
       }
     });
 
     socket.on('coopRevealStart', (data) => {
+      clearClientTimer();
+      isActiveGameDrawer = false;
       showScreen('screenCoopReveal');
       document.getElementById('coopRevealRoundBadge').innerText = `Tur ${data.round} / ${data.totalRounds} Eserleri`;
-      document.getElementById('coopRevealTimer').innerText = '10';
 
       const container = document.getElementById('coopRevealCardsContainer');
-      container.innerHTML = data.results.map(r => `
+      container.innerHTML = data.results.map(r => {
+        const imgSrc = validateDrawingSrc(r.finalDrawing, `Co-op Sergi - ${r.teamTitle}`);
+        return `
         <div class="reveal-card">
           <div class="reveal-header">
             <span>🤝 <b>${r.teamTitle}</b></span>
             <span style="color:#38bdf8; font-weight:800;">Kelime: ${r.word}</span>
           </div>
-          <img src="${r.finalDrawing}" class="reveal-img" alt="Ortak Çizim">
+          <img src="${imgSrc}" class="reveal-img" alt="Ortak Çizim" onerror="console.error('[Co-op Sergi] Resim yüklenemedi:', this.src)">
           <div class="reveal-footer">
             <span style="font-size:11px; color:#c084fc;">Mükemmel Takım Çalışması!</span>
             <span class="status-badge badge-correct">+100 Puan (Her İki Eşe)</span>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
+      startClientTimer(data.duration || 10, 'coopRevealTimer');
     });
 
     // ========================================================
@@ -1836,18 +2303,16 @@
     // ========================================================
 
     socket.on('timerTick', (timeLeft) => {
-      const timers = [
-        'drawTimer', 'guessTimer', 'revealTimer',
-        'votingTimer', 'completeRevealTimer',
-        'coopWaitTimer', 'coopRevealTimer'
-      ];
-      timers.forEach(tId => {
-        const el = document.getElementById(tId);
+      if (activeTimerElementId) {
+        const el = document.getElementById(activeTimerElementId);
         if (el) el.innerText = timeLeft;
-      });
+      }
     });
 
     socket.on('gameOver', (data) => {
+      clearClientTimer();
+      isActiveGameDrawer = false;
+      hasSubmittedCurrentDrawing = false;
       showScreen('screenGameOver');
       const podiumList = document.getElementById('finalPodiumList');
 
@@ -1860,6 +2325,276 @@
           </li>
         `;
       }).join('');
+    });
+
+    // ========================================================
+    // 7. İNTERAKTİF ORTAK KARA TAHTA (SHARED CHALKBOARD LOBBY)
+    // ========================================================
+
+    const chalkCanvas = document.getElementById('chalkboardCanvas');
+    const chalkCtx = chalkCanvas.getContext('2d');
+    const chalkPlaceholder = document.getElementById('chalkboardPlaceholder');
+    const chalkCursorsLayer = document.getElementById('chalkboardCursorsLayer');
+
+    let isChalkDrawing = false;
+    let chalkLastPos = { x: 0, y: 0 };
+    let currentChalkColor = '#F8F9FA';
+    let isChalkEraser = false;
+    const CHALK_SIZE = 5;
+
+    const remoteChalkCursors = new Map(); // playerId -> { el, timeout }
+
+    function hideChalkPlaceholder() {
+      if (chalkPlaceholder && !chalkPlaceholder.classList.contains('hidden')) {
+        chalkPlaceholder.classList.add('hidden');
+      }
+    }
+
+    function showChalkPlaceholder() {
+      if (chalkPlaceholder) {
+        chalkPlaceholder.classList.remove('hidden');
+      }
+    }
+
+    function selectChalkColor(color, elem) {
+      currentChalkColor = color;
+      isChalkEraser = false;
+      document.querySelectorAll('.chalk-stick').forEach(el => el.classList.remove('active'));
+      if (elem) elem.classList.add('active');
+      const eraserBtn = document.getElementById('chalkEraserBtn');
+      if (eraserBtn) eraserBtn.classList.remove('active');
+    }
+
+    function toggleChalkEraser(btn) {
+      isChalkEraser = !isChalkEraser;
+      if (isChalkEraser) {
+        btn.classList.add('active');
+        document.querySelectorAll('.chalk-stick').forEach(el => el.classList.remove('active'));
+      } else {
+        btn.classList.remove('active');
+        const firstStick = document.querySelector('.chalk-stick');
+        if (firstStick) {
+          firstStick.classList.add('active');
+          currentChalkColor = '#F8F9FA';
+        }
+      }
+    }
+
+    function handleClearChalkboard() {
+      if (!isRoomHost) return;
+      socket.emit('lobby_clear');
+    }
+
+    // Belirgin tebeşir dokusu / silgi çizimi (lokal ve uzak eşzamanlı görünüm için deterministik)
+    function drawChalkSegment(x0, y0, x1, y1, color, size, isEraser) {
+      chalkCtx.save();
+
+      if (isEraser) {
+        chalkCtx.globalCompositeOperation = 'destination-out';
+        chalkCtx.lineCap = 'round';
+        chalkCtx.lineJoin = 'round';
+        chalkCtx.lineWidth = size * 4;
+        chalkCtx.beginPath();
+        chalkCtx.moveTo(x0, y0);
+        chalkCtx.lineTo(x1, y1);
+        chalkCtx.stroke();
+        chalkCtx.restore();
+        return;
+      }
+
+      // Ana tebeşir darbesi (hafif saydam ve parlamalı)
+      chalkCtx.globalCompositeOperation = 'source-over';
+      chalkCtx.strokeStyle = color;
+      chalkCtx.fillStyle = color;
+      chalkCtx.lineCap = 'round';
+      chalkCtx.lineJoin = 'round';
+      chalkCtx.shadowColor = color;
+      chalkCtx.shadowBlur = 3;
+      chalkCtx.globalAlpha = 0.7;
+      chalkCtx.lineWidth = size;
+
+      chalkCtx.beginPath();
+      chalkCtx.moveTo(x0, y0);
+      chalkCtx.lineTo(x1, y1);
+      chalkCtx.stroke();
+
+      // Pütürlü/tozlu tebeşir efekti için hafif tanecikler
+      const dist = Math.hypot(x1 - x0, y1 - y0);
+      const steps = Math.max(1, Math.min(25, Math.floor(dist / 3)));
+      chalkCtx.shadowBlur = 0;
+      chalkCtx.globalAlpha = 0.35;
+
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const bx = x0 + (x1 - x0) * t;
+        const by = y0 + (y1 - y0) * t;
+
+        // Koordinata dayalı hafif deterministik sapma
+        const seed1 = Math.sin(bx * 12.9898 + by * 78.233) * 43758.5453;
+        const seed2 = Math.sin(bx * 39.346 + by * 11.135) * 24634.6345;
+        const ox = ((seed1 - Math.floor(seed1)) - 0.5) * size * 1.4;
+        const oy = ((seed2 - Math.floor(seed2)) - 0.5) * size * 1.4;
+
+        chalkCtx.fillRect(bx + ox, by + oy, 1.5, 1.5);
+      }
+
+      chalkCtx.restore();
+    }
+
+    function getChalkCoords(e) {
+      const rect = chalkCanvas.getBoundingClientRect();
+      const scaleX = chalkCanvas.width / rect.width;
+      const scaleY = chalkCanvas.height / rect.height;
+      const clientX = e.touches && e.touches.length > 0 ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches && e.touches.length > 0 ? e.touches[0].clientY : e.clientY;
+      return {
+        x: Math.max(0, Math.min(chalkCanvas.width, (clientX - rect.left) * scaleX)),
+        y: Math.max(0, Math.min(chalkCanvas.height, (clientY - rect.top) * scaleY))
+      };
+    }
+
+    function isLobbyChalkActive() {
+      const lobbyEl = document.getElementById('screenLobby');
+      return isInLobby && lobbyEl && !lobbyEl.classList.contains('hidden');
+    }
+
+    function startChalkDraw(e) {
+      if (!isLobbyChalkActive()) return;
+      if (e.cancelable) e.preventDefault();
+      isChalkDrawing = true;
+      chalkLastPos = getChalkCoords(e);
+      hideChalkPlaceholder();
+
+      // Tek nokta dokunuşunu da çiz ve gönder
+      const stroke = {
+        x0: chalkLastPos.x,
+        y0: chalkLastPos.y,
+        x1: chalkLastPos.x + 0.1,
+        y1: chalkLastPos.y + 0.1,
+        color: currentChalkColor,
+        size: CHALK_SIZE,
+        isEraser: isChalkEraser
+      };
+      drawChalkSegment(stroke.x0, stroke.y0, stroke.x1, stroke.y1, stroke.color, stroke.size, stroke.isEraser);
+      socket.emit('lobby_draw', stroke);
+    }
+
+    function moveChalkDraw(e) {
+      if (!isChalkDrawing || !isLobbyChalkActive()) return;
+      if (e.cancelable) e.preventDefault();
+
+      const pos = getChalkCoords(e);
+      const dist = Math.hypot(pos.x - chalkLastPos.x, pos.y - chalkLastPos.y);
+      if (dist < 1.2) return;
+
+      const stroke = {
+        x0: chalkLastPos.x,
+        y0: chalkLastPos.y,
+        x1: pos.x,
+        y1: pos.y,
+        color: currentChalkColor,
+        size: CHALK_SIZE,
+        isEraser: isChalkEraser
+      };
+
+      drawChalkSegment(stroke.x0, stroke.y0, stroke.x1, stroke.y1, stroke.color, stroke.size, stroke.isEraser);
+      socket.emit('lobby_draw', stroke);
+      chalkLastPos = pos;
+    }
+
+    function stopChalkDraw() {
+      if (isChalkDrawing) {
+        isChalkDrawing = false;
+        if (isLobbyChalkActive()) {
+          socket.emit('lobby_cursor_hide');
+        }
+      }
+    }
+
+    chalkCanvas.addEventListener('mousedown', startChalkDraw);
+    chalkCanvas.addEventListener('mousemove', moveChalkDraw);
+    window.addEventListener('mouseup', stopChalkDraw);
+
+    chalkCanvas.addEventListener('touchstart', startChalkDraw, { passive: false });
+    chalkCanvas.addEventListener('touchmove', moveChalkDraw, { passive: false });
+    window.addEventListener('touchend', stopChalkDraw);
+    window.addEventListener('touchcancel', stopChalkDraw);
+
+    function updateRemoteChalkCursor(playerId, playerName, x, y, color, isEraser) {
+      if (!chalkCursorsLayer) return;
+      let entry = remoteChalkCursors.get(playerId);
+
+      if (!entry) {
+        const el = document.createElement('div');
+        el.className = 'remote-chalk-cursor';
+        const iconSpan = document.createElement('span');
+        const nameSpan = document.createElement('span');
+        el.appendChild(iconSpan);
+        el.appendChild(nameSpan);
+        chalkCursorsLayer.appendChild(el);
+        entry = { el, iconSpan, nameSpan, timeout: null };
+        remoteChalkCursors.set(playerId, entry);
+      }
+
+      entry.iconSpan.textContent = isEraser ? '🧽' : '✏️';
+      entry.nameSpan.textContent = `${playerName} ${isEraser ? 'siliyor...' : 'yazıyor...'}`;
+      entry.el.style.borderColor = isEraser ? '#94a3b8' : color;
+      entry.el.style.left = `${(x / chalkCanvas.width) * 100}%`;
+      entry.el.style.top = `${(y / chalkCanvas.height) * 100}%`;
+
+      if (entry.timeout) clearTimeout(entry.timeout);
+      entry.timeout = setTimeout(() => {
+        removeRemoteChalkCursor(playerId);
+      }, 1200);
+    }
+
+    function removeRemoteChalkCursor(playerId) {
+      const entry = remoteChalkCursors.get(playerId);
+      if (entry) {
+        if (entry.timeout) clearTimeout(entry.timeout);
+        if (entry.el && entry.el.parentNode) {
+          entry.el.parentNode.removeChild(entry.el);
+        }
+        remoteChalkCursors.delete(playerId);
+      }
+    }
+
+    function clearAllRemoteCursors() {
+      Array.from(remoteChalkCursors.keys()).forEach(removeRemoteChalkCursor);
+    }
+
+    function resetChalkboardLocal() {
+      chalkCtx.clearRect(0, 0, chalkCanvas.width, chalkCanvas.height);
+      clearAllRemoteCursors();
+      showChalkPlaceholder();
+    }
+
+    socket.on('lobby_draw', (data) => {
+      if (!isInLobby) return;
+      hideChalkPlaceholder();
+      drawChalkSegment(data.x0, data.y0, data.x1, data.y1, data.color, data.size, data.isEraser);
+      if (data.playerId && data.playerName) {
+        updateRemoteChalkCursor(data.playerId, data.playerName, data.x1, data.y1, data.color, data.isEraser);
+      }
+    });
+
+    socket.on('lobby_cursor_hide', ({ playerId }) => {
+      if (!isInLobby) return;
+      if (playerId) removeRemoteChalkCursor(playerId);
+    });
+
+    socket.on('lobby_board_sync', (history) => {
+      resetChalkboardLocal();
+      if (Array.isArray(history) && history.length > 0) {
+        hideChalkPlaceholder();
+        history.forEach(s => {
+          drawChalkSegment(s.x0, s.y0, s.x1, s.y1, s.color, s.size, s.isEraser);
+        });
+      }
+    });
+
+    socket.on('lobby_clear', () => {
+      resetChalkboardLocal();
     });
   </script>
 </body>
